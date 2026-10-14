@@ -748,6 +748,22 @@ class SmartCheckout {
             });
         }
 
+        // 2.5 Combos cannot be checked out online - must contact admin
+        if (Array.isArray(items) && items.length > 0) {
+            const hasCombos = items.some(item => {
+                const pId = parseInt(item.product_id || item.id || 0);
+                return !!(item.is_combo || (pId >= 999000 && pId <= 999999));
+            });
+            if (hasCombos) {
+                items = items.filter(item => {
+                    const pId = parseInt(item.product_id || item.id || 0);
+                    return !(item.is_combo || (pId >= 999000 && pId <= 999999));
+                });
+                localStorage.setItem('cartItems', JSON.stringify(items));
+                alert('Diwali Combo Packs cannot be ordered via online cart. Please contact admin to order combo packages.');
+            }
+        }
+
         // 3. Hydrate all items with stockMap details to ensure valid names & original prices
         if (Array.isArray(items) && items.length > 0) {
             this.cartItems = items.map(item => {

@@ -73,26 +73,37 @@
         @endauth
     </div>
 
-    <!-- Pricing Policy Notification Banner -->
+    <!-- Pricing Policy & Direct Admin Booking Notification Banner -->
     <div class="max-w-7xl mx-auto px-4 mt-4">
-        <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 text-xl font-bold shadow-sm">
-                    🏷️
+        <div class="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-md">
+            <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 text-2xl font-bold shadow-sm mt-0.5">
+                    📢
                 </div>
                 <div>
-                    <h3 class="font-extrabold text-amber-950 text-sm sm:text-base">
-                        Special All-Inclusive Combo Offer Pricing
-                    </h3>
-                    <p class="text-xs text-amber-800/90 leading-relaxed">
-                        These combo packs are fully all-inclusive with direct factory offer prices. Delivery & packaging charges are already included in the combo pack price — no additional packing fees added at checkout.
+                    <div class="flex items-center gap-2 flex-wrap mb-1">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-200 text-amber-900 uppercase tracking-wide">
+                            <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span> Direct Admin Booking
+                        </span>
+                        <h3 class="font-black text-amber-950 text-sm sm:text-base">
+                            Combo Packs: Please Contact Admin to Order
+                        </h3>
+                    </div>
+                    <p class="text-xs text-amber-900 leading-relaxed max-w-3xl">
+                        Due to high festival demand and custom factory pre-packaging, <strong>combo packages cannot be added to the online cart</strong>. All combos are offered at factory wholesale rates with delivery included. Please contact our admin team directly via WhatsApp or Phone Call to book your combo pack!
                     </p>
                 </div>
             </div>
-            <a href="{{ route('express-shop') }}" class="inline-flex items-center gap-1 text-xs font-bold text-amber-900 bg-amber-200 hover:bg-amber-300 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
-                <span>Want individual items? Browse Quotation</span>
-                <span>&rarr;</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto flex-shrink-0">
+                <a href="https://wa.me/918807060809?text={{ rawurlencode('Hello Radhe Crackers, I want to order a Diwali Combo Pack. Please share details.') }}" 
+                   target="_blank" 
+                   class="inline-flex items-center justify-center gap-1.5 text-xs font-extrabold text-white bg-green-600 hover:bg-green-700 px-4 py-2.5 rounded-xl transition-all shadow-md active:scale-95 whitespace-nowrap">
+                    <span>💬 WhatsApp Admin</span>
+                </a>
+                <a href="{{ route('express-shop') }}" class="inline-flex items-center justify-center gap-1 text-xs font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 px-3.5 py-2.5 rounded-xl transition-colors whitespace-nowrap border border-amber-300">
+                    <span>Quotation Catalog &rarr;</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -175,48 +186,36 @@
                             </button>
                         </div>
 
-                        <!-- Add to Cart & Buy Controls -->
+                        <!-- Order & Booking Controls (Direct Admin Booking) -->
                         <div class="pt-4 border-t border-gray-100 space-y-3">
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-bold text-gray-600">Pack Quantity:</span>
-                                    <span id="status-badge-{{ $combo['id'] }}" class="hidden text-[10px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">In Cart: 1</span>
+                            <div class="flex items-center justify-between gap-2 bg-amber-50/90 border border-amber-200 rounded-xl px-3 py-2">
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0"></span>
+                                    <span>Direct Admin Booking</span>
                                 </div>
-                                <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden shadow-sm bg-white transition-all" id="qty-box-{{ $combo['id'] }}">
-                                    <button type="button" 
-                                            id="btn-minus-{{ $combo['id'] }}" 
-                                            onclick="adjustComboQty('{{ $combo['id'] }}', -1)" 
-                                            class="px-3 py-1.5 text-gray-300 font-black text-sm active:scale-95 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" 
-                                            disabled 
-                                            title="Decrease quantity">&minus;</button>
-                                    <input type="number" 
-                                           id="qty-{{ $combo['id'] }}" 
-                                           value="0" 
-                                           min="0" 
-                                           max="99" 
-                                           class="w-12 text-center text-sm font-bold border-none focus:ring-0 p-0 text-gray-400 bg-transparent" 
-                                           readonly>
-                                    <button type="button" 
-                                            id="btn-plus-{{ $combo['id'] }}" 
-                                            onclick="adjustComboQty('{{ $combo['id'] }}', 1)" 
-                                            class="px-3 py-1.5 text-amber-700 hover:bg-amber-100 font-black text-sm active:scale-95 transition cursor-pointer" 
-                                            title="Click to directly add to cart">&plus;</button>
-                                </div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wide text-amber-900 bg-amber-200/90 px-2 py-0.5 rounded-full border border-amber-300">Wholesale Net Price</span>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2">
                                 <button type="button" 
                                         id="btn-add-{{ $combo['id'] }}" 
-                                        onclick="addComboBtnClicked('{{ $combo['id'] }}')" 
-                                        class="w-full py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 bg-[#B67121] hover:bg-orange-600 cursor-pointer">
+                                        onclick="openContactAdminModal('{{ $combo['id'] }}')" 
+                                        class="w-full py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 bg-[#B67121] hover:bg-orange-600 cursor-pointer"
+                                        title="Click to order this combo pack">
                                     <span id="btn-add-text-{{ $combo['id'] }}">🛒 Add to Cart</span>
                                 </button>
-                                <button type="button" 
-                                        onclick="buyComboNow('{{ $combo['id'] }}')" 
-                                        class="w-full py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 bg-[#1E093B] hover:bg-[#2D0B5A] cursor-pointer">
-                                    <span>⚡ Buy Now</span>
-                                </button>
+                                <a href="https://wa.me/918807060809?text={{ rawurlencode('Hello Radhe Crackers, I would like to order the ' . $combo['name'] . ' (Rs. ' . number_format($combo['offer_price']) . '). Please confirm booking details.') }}" 
+                                   target="_blank" 
+                                   class="w-full py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-white transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 cursor-pointer text-center">
+                                    <span>💬 WhatsApp</span>
+                                </a>
                             </div>
+
+                            <button type="button" 
+                                    onclick="openContactAdminModal('{{ $combo['id'] }}')" 
+                                    class="w-full py-2.5 px-3 rounded-xl font-bold text-xs text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                                <span>📞 Please Contact Admin to Order</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -304,8 +303,8 @@
                             <button type="button" onclick="closeComboModal('{{ $combo['id'] }}')" class="w-full sm:w-auto px-4 py-2 text-xs font-bold text-gray-600 bg-white border border-gray-300 rounded-xl hover:bg-gray-100 transition">
                                 Close
                             </button>
-                            <button type="button" onclick="addComboToCart('{{ $combo['id'] }}', true)" class="w-full sm:w-auto px-5 py-2 text-xs font-bold text-white bg-[#1E093B] hover:bg-[#2D0B5A] rounded-xl transition shadow">
-                                Buy This Combo (₹{{ number_format($combo['offer_price']) }})
+                            <button type="button" onclick="openContactAdminModal('{{ $combo['id'] }}')" class="w-full sm:w-auto px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 rounded-xl transition shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                                <span>📞 Please Contact Admin to Order (₹{{ number_format($combo['offer_price']) }})</span>
                             </button>
                         </div>
                     </div>
@@ -313,6 +312,112 @@
             </div>
         </div>
     @endforeach
+</div>
+
+<!-- Please Contact Admin Modal for Combo Packs -->
+<div id="contact-admin-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="contact-admin-modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity" onclick="closeContactAdminModal()"></div>
+
+    <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+        <div class="relative bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full border-2 border-amber-400 flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-6 py-5 text-white flex items-center justify-between" style="background-color: #1E093B;">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xl shadow-inner">
+                        📞
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-black text-amber-300 uppercase tracking-widest">
+                            Direct Admin Booking
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-black text-white" id="contact-admin-modal-title">
+                            Please Contact Admin
+                        </h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeContactAdminModal()" class="text-gray-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-4">
+                <!-- Selected Combo Card Info Strip -->
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-full" id="contact-admin-badge">
+                            COMBO PACK
+                        </span>
+                        <h4 class="font-black text-gray-900 text-base mt-1.5" id="contact-admin-combo-name">
+                            Diwali Value Pack
+                        </h4>
+                        <p class="text-xs text-gray-600 mt-0.5 font-medium" id="contact-admin-combo-items">
+                            All-inclusive factory wholesale price
+                        </p>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <span class="text-[11px] text-gray-500 font-semibold block">Fixed Price</span>
+                        <span class="text-xl sm:text-2xl font-black text-[#1E093B]" id="contact-admin-combo-price">
+                            ₹0
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Warning / Informational Callout Box -->
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5 flex items-start gap-3">
+                    <span class="text-xl flex-shrink-0 mt-0.5">⚠️</span>
+                    <div class="text-xs text-orange-950 font-medium leading-relaxed">
+                        <strong class="font-bold">Cannot be added to online cart:</strong> Combo packages are factory assembled at pre-discounted net rates. To book this package and arrange priority delivery, <strong>please contact our admin team directly</strong>.
+                    </div>
+                </div>
+
+                <!-- Direct Action Buttons -->
+                <div class="space-y-2.5 pt-1">
+                    <!-- WhatsApp Button -->
+                    <a id="contact-admin-whatsapp-btn" 
+                       href="https://wa.me/918807060809" 
+                       target="_blank" 
+                       class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-black text-sm shadow-lg hover:shadow-green-500/30 transition-all flex items-center justify-center gap-2.5 active:scale-95">
+                        <span class="text-xl">💬</span>
+                        <span>Chat on WhatsApp (+91 8807060809)</span>
+                    </a>
+
+                    <!-- Direct Call Buttons -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="tel:+918807060809" 
+                           class="py-3 px-3 rounded-xl bg-[#1E093B] hover:bg-[#2D0B5A] text-white font-bold text-xs shadow transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <span>📞</span>
+                            <span>Call 88070 60809</span>
+                        </a>
+                        <a href="tel:+918807860809" 
+                           class="py-3 px-3 rounded-xl bg-[#1E093B] hover:bg-[#2D0B5A] text-white font-bold text-xs shadow transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                            <span>📞</span>
+                            <span>Call 88078 60809</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Secondary Link -->
+                <div class="text-center pt-2 border-t border-gray-100">
+                    <p class="text-[11px] text-gray-500">
+                        Want to select individual cracker varieties?
+                        <a href="{{ route('express-shop') }}" class="text-amber-700 font-bold hover:underline">
+                            Browse Quotation Catalog &rarr;
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-gray-50 px-6 py-3 border-t border-gray-100 flex items-center justify-between">
+                <span class="text-xs text-gray-500 font-medium">Radhe Crackers Sivakasi Support</span>
+                <button type="button" onclick="closeContactAdminModal()" class="px-5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 transition shadow-sm cursor-pointer">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Detailed Cart Summary Drawer / Floating Pill Widget (Synchronized with Site Cart) -->
@@ -463,103 +568,75 @@ function updateComboCardVisualState(comboId, qty) {
     }
 }
 
+function openContactAdminModal(comboId) {
+    if (comboId) {
+        closeComboModal(comboId);
+    }
+    const combo = (typeof comboData === 'object' && comboData) ? comboData[comboId] : null;
+    const modal = document.getElementById('contact-admin-modal');
+    if (!modal) return;
+
+    if (combo) {
+        const badgeEl = document.getElementById('contact-admin-badge');
+        const nameEl = document.getElementById('contact-admin-combo-name');
+        const itemsEl = document.getElementById('contact-admin-combo-items');
+        const priceEl = document.getElementById('contact-admin-combo-price');
+        const waBtn = document.getElementById('contact-admin-whatsapp-btn');
+
+        if (badgeEl) badgeEl.textContent = combo.badge || 'COMBO PACK';
+        if (nameEl) nameEl.textContent = combo.name || 'Diwali Value Combo Pack';
+        if (itemsEl) itemsEl.textContent = `${combo.total_products || 0} Varieties (${combo.total_qty || 0} Total Items)`;
+        if (priceEl) priceEl.textContent = '₹' + Number(combo.offer_price || 0).toLocaleString('en-IN');
+
+        if (waBtn) {
+            const message = `Hello Radhe Crackers, I would like to order the ${combo.name} (Rs. ${Number(combo.offer_price || 0).toLocaleString('en-IN')}). Please confirm booking and dispatch details.`;
+            waBtn.href = `https://wa.me/918807060809?text=${encodeURIComponent(message)}`;
+        }
+    }
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    showToast('Diwali Combo Packs: Please contact admin to order!');
+}
+
+function closeContactAdminModal() {
+    const modal = document.getElementById('contact-admin-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// User cannot add combos to cart - intercept all add/buy attempts to show contact admin modal
 function adjustComboQty(comboId, delta) {
-    const combo = comboData[comboId];
-    if (!combo) return;
-
-    let cart = getCart();
-    const existingIndex = cart.findIndex(item => item.product_id === combo.numeric_id || item.product_id === combo.id || item.is_combo_id === combo.id);
-    let currentQty = existingIndex > -1 ? parseInt(cart[existingIndex].quantity || 0) : 0;
-
-    let newQty = currentQty + delta;
-    if (newQty < 0) newQty = 0;
-    if (newQty > 99) newQty = 99;
-
-    if (newQty === currentQty && delta < 0 && currentQty === 0) {
-        return;
-    }
-
-    if (newQty === 0) {
-        if (existingIndex > -1) {
-            cart.splice(existingIndex, 1);
-            saveCart(cart);
-            showToast(`Removed ${combo.name} from cart`);
-        }
-    } else {
-        if (existingIndex > -1) {
-            cart[existingIndex].quantity = newQty;
-            cart[existingIndex].total = newQty * combo.offer_price;
-        } else {
-            cart.push({
-                product_id: combo.numeric_id,
-                is_combo_id: combo.id,
-                product_name: combo.name,
-                content: `${combo.total_products} Products (${combo.total_qty} Items)`,
-                rate: combo.offer_price,
-                price: combo.offer_price,
-                original_price: combo.offer_price,
-                is_combo: true,
-                quantity: newQty,
-                total: combo.offer_price * newQty
-            });
-        }
-        saveCart(cart);
-
-        if (delta > 0 && currentQty === 0) {
-            showToast(`Added 1x ${combo.name} directly to your cart! 🎆`);
-            const panel = document.getElementById('cart-summary-panel');
-            if (panel && panel.classList.contains('hidden')) {
-                toggleCartDrawer();
-            }
-        } else if (delta > 0) {
-            showToast(`Updated ${combo.name} quantity to ${newQty}! 🎆`);
-        } else {
-            showToast(`Updated ${combo.name} quantity to ${newQty}`);
-        }
-    }
-
-    syncCartUI();
+    openContactAdminModal(comboId);
 }
 
 function addComboBtnClicked(comboId) {
-    adjustComboQty(comboId, 1);
+    openContactAdminModal(comboId);
 }
 
 function buyComboNow(comboId) {
-    const combo = comboData[comboId];
-    if (!combo) return;
-
-    let cart = getCart();
-    const existingIndex = cart.findIndex(item => item.product_id === combo.numeric_id || item.product_id === combo.id || item.is_combo_id === combo.id);
-
-    if (existingIndex === -1) {
-        cart.push({
-            product_id: combo.numeric_id,
-            is_combo_id: combo.id,
-            product_name: combo.name,
-            content: `${combo.total_products} Products (${combo.total_qty} Items)`,
-            rate: combo.offer_price,
-            price: combo.offer_price,
-            original_price: combo.offer_price,
-            is_combo: true,
-            quantity: 1,
-            total: combo.offer_price
-        });
-        saveCart(cart);
-    }
-    proceedToCheckout();
+    openContactAdminModal(comboId);
 }
 
 function addComboToCart(comboId, proceedNow = false) {
-    if (proceedNow) {
-        buyComboNow(comboId);
-    } else {
-        adjustComboQty(comboId, 1);
-    }
+    openContactAdminModal(comboId);
 }
 
 function getCart() {
-    return JSON.parse(localStorage.getItem('cartItems') || '[]');
+    let cart = [];
+    try {
+        cart = JSON.parse(localStorage.getItem('cartItems') || '[]');
+    } catch(e) {
+        cart = [];
+    }
+    // Filter out combos: combos cannot be added or held in cart
+    if (Array.isArray(cart) && cart.some(item => item.is_combo || (item.product_id >= 999000 && item.product_id <= 999999))) {
+        cart = cart.filter(item => !item.is_combo && !(item.product_id >= 999000 && item.product_id <= 999999));
+        localStorage.setItem('cartItems', JSON.stringify(cart));
+    }
+    return cart;
 }
 
 function saveCart(cart) {
