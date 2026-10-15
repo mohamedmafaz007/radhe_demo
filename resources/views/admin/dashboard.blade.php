@@ -107,7 +107,7 @@
                         Status Updates
                     </button>
                     <button @click="activeTab = 'payment'" :class="activeTab === 'payment' ? 'bg-white shadow text-purple-700 font-bold' : 'text-gray-600 hover:text-gray-900'" class="px-3 py-1 rounded-md transition-all">
-                        Payments
+                        Payments ({{ $todayBreakdown['payments_count'] }})
                     </button>
                     <button @click="activeTab = 'user_registered'" :class="activeTab === 'user_registered' ? 'bg-white shadow text-purple-700 font-bold' : 'text-gray-600 hover:text-gray-900'" class="px-3 py-1 rounded-md transition-all">
                         Registrations
@@ -337,8 +337,8 @@
             <div class="p-6">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-3xl font-bold text-gray-900">{{ $stats['today_payments'] }}</p>
-                        <p class="text-sm text-gray-600">Payments verified today</p>
+                        <p class="text-3xl font-bold text-gray-900">{{ $stats['today_payments_count'] ?? $stats['today_payments'] }}</p>
+                        <p class="text-sm text-gray-600">Payments verified today @if(!empty($stats['today_payments_amount'])) (₹{{ number_format($stats['today_payments_amount'], 2) }}) @endif</p>
                     </div>
                     <div class="p-3 rounded-full bg-blue-100 text-blue-600">
                         <i class="fas fa-money-bill-wave text-2xl"></i>

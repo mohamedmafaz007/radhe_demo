@@ -266,6 +266,30 @@ class Orders extends Component
 
         $todayLogs = \App\Models\OrderLog::with(['order.user', 'order'])->whereDate('created_at', $todayDate)->latest()->get();
 
+        $todayPaidOrders = Order::with('user')
+            ->where(function($q) {
+                $q->where('payment_status', 'paid')
+                  ->orWhere(function($sub) {
+                      $sub->whereIn('status', ['confirmed', 'dispatched', 'completed'])
+                          ->where(function($p) {
+                              $p->where('payment_status', 'paid')
+                                ->orWhere('receive_amount', '>', 0);
+                          });
+                  });
+            })
+            ->where(function($q) use ($todayDate) {
+                $q->whereDate('paid_at', $todayDate)
+                  ->orWhere(function($sub) use ($todayDate) {
+                      $sub->whereNull('paid_at')
+                          ->where(function($d) use ($todayDate) {
+                              $d->whereDate('updated_at', $todayDate)
+                                ->orWhereDate('created_at', $todayDate);
+                          });
+                  });
+            })
+            ->latest()
+            ->get();
+
         $todayPayments = \App\Models\Payment::with(['order.user', 'order'])
             ->where(function($q) use ($todayDate) {
                 $q->whereDate('created_at', $todayDate)
@@ -273,8 +297,18 @@ class Orders extends Component
             })
             ->latest()
             ->get();
-        $todayPaymentsVerifiedCount = $todayPayments->where('status', 'verified')->count();
-        $todayPaymentsVerifiedAmount = $todayPayments->where('status', 'verified')->sum('amount');
+
+        $paidOrderIds = $todayPaidOrders->pluck('id')->toArray();
+        $standaloneVerifiedPayments = $todayPayments->filter(function($p) use ($paidOrderIds) {
+            return $p->status === 'verified' && !in_array($p->order_id, $paidOrderIds);
+        });
+
+        $todayPaymentsVerifiedCount = $todayPaidOrders->count() + $standaloneVerifiedPayments->count();
+        $todayPaymentsVerifiedAmount = $todayPaidOrders->sum(function($o) {
+            return ($o->receive_amount !== null && (float)$o->receive_amount > 0)
+                ? (float)$o->receive_amount
+                : (float)($o->total_amount ?: ($o->total ?: 0));
+        }) + $standaloneVerifiedPayments->sum('amount');
 
         $todayUsers = \App\Models\User::whereDate('created_at', $todayDate)->latest()->get();
         $todayUsersCount = $todayUsers->count();
@@ -324,7 +358,35 @@ class Orders extends Component
             ]);
         }
 
+        // Add Paid Orders to Payments Timeline
+        foreach ($todayPaidOrders as $paidOrder) {
+            $customerName = $paidOrder->customer_name ?: ($paidOrder->user->name ?? 'Customer');
+            $customerMobile = $paidOrder->customer_mobile ?: ($paidOrder->user->phone ?? '');
+            $amtValue = ($paidOrder->receive_amount !== null && (float)$paidOrder->receive_amount > 0)
+                ? (float)$paidOrder->receive_amount
+                : (float)($paidOrder->total_amount ?: ($paidOrder->total ?: 0));
+            $amt = '₹' . number_format($amtValue, 2);
+            $paidTime = $paidOrder->paid_at ?: ($paidOrder->updated_at ?: $paidOrder->created_at);
+
+            $todayTimeline->push([
+                'timestamp' => $paidTime,
+                'time' => $paidTime->format('h:i A'),
+                'type' => 'payment',
+                'badge' => '✅ Paid & Verified',
+                'badge_color' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                'icon' => 'fas fa-check-circle text-emerald-600',
+                'title' => "Payment of {$amt} verified for Order #{$paidOrder->id}",
+                'subtitle' => "Customer: {$customerName}" . ($customerMobile ? " • {$customerMobile}" : "") . " • Status: " . ucfirst($paidOrder->status),
+                'status_badge' => 'PAID',
+                'status_color' => 'bg-emerald-600 text-white',
+                'link' => route('admin.orders', ['search' => $paidOrder->id]),
+            ]);
+        }
+
         foreach ($todayPayments as $payment) {
+            if ($payment->status === 'verified' && in_array($payment->order_id, $paidOrderIds)) {
+                continue;
+            }
             $orderId = $payment->order_id;
             $amt = '₹' . number_format($payment->amount, 2);
             $isVerified = $payment->status === 'verified';

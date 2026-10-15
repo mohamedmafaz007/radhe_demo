@@ -84,7 +84,22 @@ class Dashboard extends Component
 
             // Today's metrics (always for today)
             'today_orders' => Order::whereDate('created_at', $today)->count(),
-            'today_payments' => Payment::whereDate('created_at', $today)->count(),
+            'today_payments' => Order::where(function($q) {
+                $q->where('payment_status', 'paid')
+                  ->orWhere(function($sub) {
+                      $sub->whereIn('status', ['confirmed', 'dispatched', 'completed'])
+                          ->where('payment_status', 'paid');
+                  });
+            })->where(function($q) use ($today) {
+                $q->whereDate('paid_at', $today)
+                  ->orWhere(function($sub) use ($today) {
+                      $sub->whereNull('paid_at')
+                          ->where(function($d) use ($today) {
+                              $d->whereDate('updated_at', $today)
+                                ->orWhereDate('created_at', $today);
+                          });
+                  });
+            })->count(),
             'today_users' => User::where('is_admin', false)->whereDate('created_at', $today)->count(),
 
             // Order status counts

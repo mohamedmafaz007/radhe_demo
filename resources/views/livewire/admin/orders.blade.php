@@ -147,7 +147,7 @@
                         Status Updates
                     </button>
                     <button @click="activeTab = 'payment'" :class="activeTab === 'payment' ? 'bg-white shadow text-purple-700 font-bold' : 'text-gray-600 hover:text-gray-900'" class="px-3 py-1 rounded-md transition-all">
-                        Payments
+                        Payments ({{ $todayBreakdown['payments_count'] }})
                     </button>
                     <button @click="activeTab = 'user_registered'" :class="activeTab === 'user_registered' ? 'bg-white shadow text-purple-700 font-bold' : 'text-gray-600 hover:text-gray-900'" class="px-3 py-1 rounded-md transition-all">
                         Registrations
