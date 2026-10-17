@@ -157,8 +157,20 @@ class SMSService
             }
         } elseif ($context === 'payment_paid' && !empty($data)) {
             $name = $data['customer_name'] ?? "Customer"; 
-            $order_value = $data['order_value'] ?? "₹0.00"; 
             $order_id = (string)($data['order_id'] ?? "0");
+            $order_value = $data['order_value'] ?? null;
+
+            if (empty($order_value) || $order_value === '₹0.00') {
+                $order = \App\Models\Order::with(['payment'])->find($order_id);
+                if ($order) {
+                    $amt = (isset($order->receive_amount) && is_numeric($order->receive_amount) && (float)$order->receive_amount > 0)
+                        ? (float)$order->receive_amount
+                        : (($order->payment && (float)$order->payment->amount > 0) ? (float)$order->payment->amount : (float)($order->total_amount ?: ($order->total ?: 0)));
+                    $order_value = '₹' . number_format($amt, 2);
+                } else {
+                    $order_value = "₹0.00";
+                }
+            }
             $param3 = "Order #{$order_id}. ";
 
             try {

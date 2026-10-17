@@ -1281,7 +1281,22 @@ class Orders extends Component
         }
 
         $customerName = $this->editCustomerName ?: ($order->customer_name ?: 'Customer');
-        $orderValue = '₹' . number_format($order->total_amount ?: ($order->total ?: 0), 2);
+
+        // Determine received amount for the payment confirmation message
+        $receivedAmount = null;
+        if (isset($this->editReceiveAmount) && $this->editReceiveAmount !== '' && is_numeric($this->editReceiveAmount) && (float)$this->editReceiveAmount > 0) {
+            $receivedAmount = (float)$this->editReceiveAmount;
+        } elseif (isset($order->receive_amount) && $order->receive_amount !== null && is_numeric($order->receive_amount) && (float)$order->receive_amount > 0) {
+            $receivedAmount = (float)$order->receive_amount;
+        } elseif ($order->payment && isset($order->payment->amount) && (float)$order->payment->amount > 0) {
+            $receivedAmount = (float)$order->payment->amount;
+        }
+
+        $displayAmount = ($receivedAmount !== null && $receivedAmount > 0)
+            ? $receivedAmount
+            : (float)($order->total_amount ?: ($order->total ?: 0));
+
+        $orderValue = '₹' . number_format($displayAmount, 2);
         $invoiceUrl = route('user.orders.invoice_pdf', $order->id);
 
         try {
