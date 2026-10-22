@@ -1510,24 +1510,42 @@ class Orders extends Component
         $filename = 'orders_' . ($selectedYear && $selectedYear !== 'all' ? "year_{$selectedYear}_" : "") . date('Y-m-d_H-i-s') . '.csv';
 
         $csvData = [];
-        $csvData[] = ['Order ID', 'Customer Name', 'Phone', 'Email', 'City', 'State', 'Total Amount', 'Status', 'Payment Status', 'Created Date'];
+        $csvData[] = ['Order ID', 'Customer', 'Phone', 'Items', 'Total', 'Received Amount', 'Status', 'Date'];
 
         foreach ($orders as $order) {
+            // Decode HTML entities (e.g. &quot; => ") in item names
+            $items = collect($order->items_json ?? [])->pluck('product_name')->filter()->map(function($name) {
+                return html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            })->implode(', ');
+
+            if (empty($items) && $order->items) {
+                $items = $order->items->pluck('product_name')->filter()->map(function($name) {
+                    return html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                })->implode(', ');
+            }
+
+            $customerName = $order->customer_name ?: ($order->user->name ?? 'Guest');
+            $customerPhone = $order->customer_mobile ?: ($order->user->phone ?? '');
+            $totalAmount = number_format((float)($order->total_amount ?: $order->total), 2, '.', '');
+
+            $receivedAmountVal = $order->receive_amount !== null
+                ? (float)$order->receive_amount
+                : (in_array(strtolower($order->status ?? ''), ['confirmed', 'dispatched', 'completed']) ? (float)($order->total_amount ?: $order->total) : 0);
+            $receivedAmount = number_format($receivedAmountVal, 2, '.', '');
+
             $csvData[] = [
                 $order->id,
-                $order->customer_name ?: ($order->user->name ?? 'Guest'),
-                $order->customer_mobile ?: ($order->user->phone ?? ''),
-                $order->customer_email ?: ($order->user->email ?? ''),
-                $order->customer_city ?? '',
-                $order->customer_state ?? '',
-                $order->total_amount ?: $order->total,
+                $customerName,
+                $customerPhone,
+                $items,
+                $totalAmount,
+                $receivedAmount,
                 $order->status,
-                $order->payment_status ?? ($order->payment && $order->payment->verified_at ? 'paid' : 'pending'),
                 $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : ''
             ];
         }
 
-        $csvContent = '';
+        $csvContent = chr(0xEF) . chr(0xBB) . chr(0xBF);
         foreach ($csvData as $row) {
             $csvContent .= implode(',', array_map(function($field) {
                 return '"' . str_replace('"', '""', $field) . '"';

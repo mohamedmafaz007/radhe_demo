@@ -644,20 +644,31 @@ class AdminController extends Controller
             session()->forget(['export_csv_content', 'export_csv_filename']);
             
             return response($csvContent)
-                ->header('Content-Type', 'text/csv')
+                ->header('Content-Type', 'text/csv; charset=UTF-8')
                 ->header('Content-Disposition', "attachment; filename={$filename}");
         }
 
         // Fallback: generate CSV directly
         $selectedYear = $request->input('selected_year', $request->input('year'));
 
-        $query = Order::with(['user', 'items']);
+        $query = Order::with(['user', 'items', 'payment']);
 
         if ($selectedYear !== '' && $selectedYear !== null && $selectedYear !== 'all') {
             $query->whereYear('created_at', $selectedYear);
         }
 
-        if ($request->filled('status')) {
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('id', 'like', "%{$search}%")
+                  ->orWhere('customer_name', 'like', "%{$search}%")
+                  ->orWhere('customer_mobile', 'like', "%{$search}%")
+                  ->orWhere('customer_email', 'like', "%{$search}%")
+                  ->orWhere('customer_city', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
 
@@ -669,7 +680,7 @@ class AdminController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
-        $orders = $query->get();
+        $orders = $query->latest()->get();
 
         return $this->exportOrdersCSV($orders, $selectedYear);
     }
@@ -681,23 +692,46 @@ class AdminController extends Controller
     {
         $filename = 'orders_' . ($selectedYear && $selectedYear !== 'all' ? "year_{$selectedYear}_" : "") . date('Y-m-d_H-i-s') . '.csv';
         $headers = [
-            'Content-Type' => 'text/csv',
+            'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename={$filename}",
         ];
         $callback = function() use ($orders) {
             $file = fopen('php://output', 'w');
+            // Write UTF-8 BOM for Excel compatibility
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
+            
             // CSV Headers
-            fputcsv($file, ['Order ID', 'Customer', 'Phone', 'Items', 'Total', 'Status', 'Date']);
+            fputcsv($file, ['Order ID', 'Customer', 'Phone', 'Items', 'Total', 'Received Amount', 'Status', 'Date']);
             foreach ($orders as $order) {
-                $items = collect($order->items_json ?? [])->pluck('product_name')->implode(', ');
+                // Decode HTML entities (e.g. &quot; => ") in item names
+                $items = collect($order->items_json ?? [])->pluck('product_name')->filter()->map(function($name) {
+                    return html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                })->implode(', ');
+
+                if (empty($items) && $order->items) {
+                    $items = $order->items->pluck('product_name')->filter()->map(function($name) {
+                        return html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    })->implode(', ');
+                }
+
+                $customerName = $order->customer_name ?: ($order->user->name ?? 'Guest');
+                $customerPhone = $order->customer_mobile ?: ($order->user->phone ?? '');
+                $totalAmount = number_format((float)($order->total_amount ?: $order->total), 2, '.', '');
+
+                $receivedAmountVal = $order->receive_amount !== null
+                    ? (float)$order->receive_amount
+                    : (in_array(strtolower($order->status ?? ''), ['confirmed', 'dispatched', 'completed']) ? (float)($order->total_amount ?: $order->total) : 0);
+                $receivedAmount = number_format($receivedAmountVal, 2, '.', '');
+
                 fputcsv($file, [
                     $order->id,
-                    $order->user->name,
-                    $order->user->phone,
+                    $customerName,
+                    $customerPhone,
                     $items,
-                    $order->total_amount,
+                    $totalAmount,
+                    $receivedAmount,
                     $order->status,
-                    $order->created_at->format('Y-m-d H:i:s')
+                    $order->created_at ? $order->created_at->format('Y-m-d H:i:s') : ''
                 ]);
             }
             fclose($file);
