@@ -3,7 +3,8 @@
     "framework": null,
     "functions": {
         "api/index.php": {
-            "runtime": "vercel-php@0.7"
+            "runtime": "vercel-php@0.8.0",
+            "excludeFiles": "{node_modules/**,storage/**,public/storage/**,public/uploads/**,public/vendor/**,public/front/**,public/hero/**,public/stocks/**,stocks/**,tests/**,.git/**,.vercel/**,now.json,.nowignore,vercel.json,.vercelignore}"
         }
     },
     "routes": [
@@ -12,7 +13,7 @@
             "dest": "/public/build/$1"
         },
         {
-            "src": "/(css|js|images|fonts|front|hero|vendor)/(.*)",
+            "src": "/(css|js|images|fonts|front|hero|vendor|storage|uploads|stocks)/(.*)",
             "dest": "/public/$1/$2"
         },
         {
