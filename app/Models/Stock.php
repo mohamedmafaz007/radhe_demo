@@ -94,69 +94,18 @@ public function images()
 
         $filename = basename($cleanPath);
 
-        $sources = [
-            public_path('storage/' . $cleanPath),
-            storage_path('app/public/' . $cleanPath),
-            public_path('storage/stocks/' . $filename),
-            storage_path('app/public/stocks/' . $filename),
-            public_path('storage/homepage_products/' . $filename),
-            storage_path('app/public/homepage_products/' . $filename),
-            public_path('uploads/' . $filename),
-            public_path($cleanPath),
-            public_path($filename),
-            public_path('stocks/' . $filename),
-            public_path('storage/' . $filename),
-            storage_path('app/' . $cleanPath),
-            base_path('public/storage/stocks/' . $filename),
-            base_path('public/storage/' . $cleanPath),
-            base_path('public/' . $filename),
-            base_path('storage/app/public/stocks/' . $filename),
-            base_path('storage/stocks/' . $filename),
-            base_path('storage/' . $cleanPath),
-            base_path('stocks/' . $filename),
-            base_path($cleanPath),
-            base_path($filename),
-        ];
+        // Keep standard Laravel paths synced only
+        $target1 = storage_path('app/public/stocks/' . $filename);
+        $target2 = public_path('storage/stocks/' . $filename);
 
-        $foundSource = null;
-        foreach ($sources as $src) {
-            if (file_exists($src) && !is_dir($src)) {
-                $foundSource = $src;
-                break;
-            }
-        }
-
-        if (!$foundSource) {
-            return;
-        }
-
-        $targets = [
-            storage_path('app/public/' . $cleanPath),
-            storage_path('app/public/stocks/' . $filename),
-            public_path('storage/' . $cleanPath),
-            public_path('storage/stocks/' . $filename),
-            public_path('stocks/' . $filename),
-            public_path('uploads/' . $filename),
-            public_path($filename),
-            base_path('public/storage/stocks/' . $filename),
-            base_path('public/storage/' . $cleanPath),
-            base_path('public/' . $filename),
-            base_path('storage/stocks/' . $filename),
-            base_path('stocks/' . $filename),
-        ];
-
-        foreach ($targets as $target) {
-            if ($target === $foundSource) {
-                continue;
-            }
-            $targetDir = dirname($target);
-            if (!is_dir($targetDir)) {
-                @mkdir($targetDir, 0755, true);
-            }
-            if (!file_exists($target) || filesize($target) !== filesize($foundSource)) {
-                @copy($foundSource, $target);
-                @chmod($target, 0644);
-            }
+        if (file_exists($target1) && !file_exists($target2)) {
+            $dir = dirname($target2);
+            if (!is_dir($dir)) @mkdir($dir, 0755, true);
+            @copy($target1, $target2);
+        } elseif (file_exists($target2) && !file_exists($target1)) {
+            $dir = dirname($target1);
+            if (!is_dir($dir)) @mkdir($dir, 0755, true);
+            @copy($target2, $target1);
         }
     }
 
@@ -177,27 +126,9 @@ public function images()
 
         $filename = basename($cleanPath);
 
-        $targets = [
-            storage_path('app/public/' . $cleanPath),
-            storage_path('app/public/stocks/' . $filename),
-            public_path('storage/' . $cleanPath),
-            public_path('storage/stocks/' . $filename),
-            public_path('stocks/' . $filename),
-            public_path('uploads/' . $filename),
-            public_path($cleanPath),
-            public_path($filename),
-            base_path('public/storage/stocks/' . $filename),
-            base_path('public/storage/' . $cleanPath),
-            base_path('public/' . $filename),
-            base_path('storage/stocks/' . $filename),
-            base_path('stocks/' . $filename),
-        ];
-
-        foreach ($targets as $target) {
-            if (file_exists($target) && !is_dir($target)) {
-                @unlink($target);
-            }
-        }
+        @unlink(storage_path('app/public/stocks/' . $filename));
+        @unlink(public_path('storage/stocks/' . $filename));
+        @unlink(public_path($filename));
 
         \Illuminate\Support\Facades\Storage::disk('public')->delete($filePath);
         \Illuminate\Support\Facades\Storage::disk('public')->delete($cleanPath);
@@ -207,7 +138,7 @@ public function images()
     public function getImageUrlAttribute()
     {
         if (empty($this->image)) {
-            return url('images/firework-default.png');
+            return '/images/firework-default.png';
         }
 
         if (filter_var($this->image, FILTER_VALIDATE_URL)) {
@@ -232,38 +163,22 @@ public function images()
             $cleanPath = 'stocks/' . $cleanPath;
         }
 
-        self::syncUploadedFile($cleanPath);
-
-        // Check if physical file exists in stocks folder or direct path
+        // 1. Check if physical file exists locally in standard Laravel storage
         if (file_exists(public_path('storage/' . $cleanPath)) || file_exists(storage_path('app/public/' . $cleanPath))) {
-            return url('storage/' . $cleanPath);
+            return '/storage/' . $cleanPath;
         }
 
         if (file_exists(public_path('storage/stocks/' . $filename)) || file_exists(storage_path('app/public/stocks/' . $filename))) {
-            return url('storage/stocks/' . $filename);
-        }
-
-        if (file_exists(public_path('stocks/' . $filename))) {
-            return url('stocks/' . $filename);
-        }
-
-        if (file_exists(public_path('storage/' . $filename))) {
-            return url('storage/' . $filename);
+            return '/storage/stocks/' . $filename;
         }
 
         if (file_exists(public_path($filename))) {
-            return url($filename);
+            return '/' . $filename;
         }
 
-        if (file_exists(base_path('public/storage/stocks/' . $filename))) {
-            return url('storage/stocks/' . $filename);
-        }
-
-        if (file_exists(base_path('public/' . $filename))) {
-            return url($filename);
-        }
-
-        return url('storage/' . $cleanPath);
+        // 2. Direct Cloud Fallback to Live Website:
+        // When working locally, fetch directly from live server so no local files need to be saved or tracked in Git
+        return 'https://radhecrackers.com/storage/' . $cleanPath;
     }
 
     public function scopeActive($query)

@@ -268,4 +268,23 @@ class Category extends Model
 
         return $slug;
     }
+
+    /**
+     * Get the category icon, automatically resolving any legacy encoding issues.
+     */
+    public function getIconAttribute($value)
+    {
+        if (empty($value)) {
+            return '🎆';
+        }
+
+        if (str_contains($value, 'ð') || str_contains($value, 'â')) {
+            $converted = @mb_convert_encoding($value, 'Windows-1252', 'UTF-8');
+            if ($converted && !empty(trim($converted))) {
+                return $converted;
+            }
+        }
+
+        return $value;
+    }
 }

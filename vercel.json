@@ -12,7 +12,7 @@
             "dest": "/public/build/$1"
         },
         {
-            "src": "/(css|js|images|fonts)/(.*)",
+            "src": "/(css|js|images|fonts|front|hero|vendor)/(.*)",
             "dest": "/public/$1/$2"
         },
         {

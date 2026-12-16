@@ -23,3 +23,15 @@ Homestead.yaml
 Thumbs.db
 radai_project.zip
 *.zip
+
+# Product & Uploaded Images (Served directly via live server CDN)
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/stocks/
+/stocks/
+/public/storage/
+/public/stocks/
+/public/uploads/
+/public/*.jpg
+/public/*.png
+*.pdf

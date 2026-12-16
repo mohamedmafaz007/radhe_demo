@@ -65,7 +65,7 @@
         @foreach($heroSlides as $index => $slide)
             <div class="absolute inset-0 transition-opacity duration-1000 {{ $index === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }} hero-slide" id="banner{{ $index }}">
                 <a href="{{ $slide->link_url ?: route('express-shop') }}" class="block w-full h-full cursor-pointer" title="{{ $slide->title ?: 'Radhe Crackers' }}">
-                    <img src="{{ $slide->image_url }}" alt="{{ $slide->title ?: 'Radhe Crackers Banner' }}" class="w-full h-full object-cover object-center select-none">
+                    <img src="{{ $slide->image_url }}" alt="{{ $slide->title ?: 'Radhe Crackers Banner' }}" class="w-full h-full object-cover object-center select-none" onerror="this.onerror=null;this.src='/images/radhe_crackers_images_2026/home carosel 1.png'">
                 </a>
 
                 @if(!empty(trim($slide->title ?? '')) || !empty(trim($slide->subtitle ?? '')))
@@ -225,7 +225,7 @@
                                 @endif
                             </div>
                             <div class="w-full h-36 flex items-center justify-center mb-4 bg-gray-50 rounded-xl p-2">
-                                <img src="{{ $product->image_url }}" alt="{{ $product->item_name }}" class="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300">
+                                <img src="{{ $product->image_url }}" alt="{{ $product->item_name }}" class="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300" onerror="this.onerror=null;this.src='/images/firework-default.png'">
                             </div>
                             <h3 class="text-base font-bold mb-1.5 text-gray-900 leading-snug">{{ $product->item_name }}</h3>
                             @if($product->description)
@@ -286,7 +286,7 @@
                                 @endif
                             </div>
                             <div class="w-full h-36 flex items-center justify-center mb-4 bg-gray-50 rounded-xl p-2">
-                                <img src="{{ $product->image_url }}" alt="{{ $product->item_name }}" class="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300">
+                                <img src="{{ $product->image_url }}" alt="{{ $product->item_name }}" class="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-300" onerror="this.onerror=null;this.src='/images/firework-default.png'">
                             </div>
                             <h3 class="text-base font-bold mb-1.5 text-gray-900 leading-snug">{{ $product->item_name }}</h3>
                             @if($product->description)

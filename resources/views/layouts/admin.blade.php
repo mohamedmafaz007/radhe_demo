@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Dashboard') - Radhe Crackers</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -66,7 +67,6 @@
                         <i class="fas fa-file-invoice-dollar w-5 h-5 mr-3"></i>
                         GST Bills
                     </a>
-
 
                     <a href="{{ route('admin.stocks') }}" 
                        class="flex items-center px-4 py-2 text-white rounded-lg hover:bg-gray-700 transition-colors {{ request()->routeIs('admin.stocks') && !request()->routeIs('admin.stocks.ordering') ? 'bg-gray-700' : '' }}">

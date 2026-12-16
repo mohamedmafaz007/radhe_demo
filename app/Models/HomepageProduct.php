@@ -36,7 +36,7 @@ class HomepageProduct extends Model
     public function getImageUrlAttribute()
     {
         if (empty($this->image)) {
-            return asset('images/firework-default.png');
+            return '/images/firework-default.png';
         }
 
         if (filter_var($this->image, FILTER_VALIDATE_URL)) {
@@ -53,8 +53,22 @@ class HomepageProduct extends Model
             $cleanPath = substr($cleanPath, 7);
         }
 
-        \App\Models\Stock::syncUploadedFile($cleanPath);
+        $filename = basename($cleanPath);
 
-        return asset('storage/' . $cleanPath);
+        if (file_exists(public_path('storage/stocks/' . $filename))) {
+            return '/storage/stocks/' . $filename;
+        }
+        if (file_exists(public_path('storage/homepage_products/' . $filename))) {
+            return '/storage/homepage_products/' . $filename;
+        }
+        if (file_exists(public_path('storage/' . $cleanPath))) {
+            return '/storage/' . $cleanPath;
+        }
+        if (file_exists(public_path($filename))) {
+            return '/' . $filename;
+        }
+
+        // Direct Cloud Fallback to Live Website:
+        return 'https://radhecrackers.com/storage/' . (str_contains($cleanPath, '/') ? $cleanPath : 'stocks/' . $cleanPath);
     }
 } 

@@ -74,6 +74,15 @@ Route::get('/payment-options', function () {
 
 // Require authentication for these pages
 Route::middleware('auth')->group(function () {
+    // Chit Funds Routes (Savings Scheme - Login Required)
+    Route::get('/chit-funds', [App\Http\Controllers\ChitFundsController::class, 'index'])->name('chit-funds.index');
+    Route::post('/chit-funds/join', [App\Http\Controllers\ChitFundsController::class, 'join'])->name('chit-funds.join');
+    Route::post('/chit-funds/pay', [App\Http\Controllers\ChitFundsController::class, 'payInstallment'])->name('chit-funds.pay');
+    Route::get('/chit-funds/payment/{id}', [App\Http\Controllers\ChitFundsController::class, 'paymentPage'])->name('chit-funds.payment');
+    Route::get('/chit-funds/payment/{id}/screenshot', [App\Http\Controllers\ChitFundsController::class, 'viewPaymentScreenshot'])->name('chit-funds.payment.screenshot');
+    Route::get('/chit-funds/receipt/{id}', [App\Http\Controllers\ChitFundsController::class, 'downloadReceiptPdf'])->name('chit-funds.receipt');
+    Route::get('/chit-funds/dashboard', [App\Http\Controllers\ChitFundsController::class, 'dashboard'])->name('chit-funds.dashboard');
+
     Route::get('/estimate', [ShopController::class, 'index'])->name('shop');
     Route::get('/quotation', [App\Http\Controllers\ExpressShopController::class, 'index'])->name('express-shop');
     Route::post('/quotation/estimate-pdf', [App\Http\Controllers\ExpressShopController::class, 'estimatePdf'])->name('express-shop.estimate-pdf');
@@ -145,6 +154,30 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
 Route::post('/admin/stocks/{id}/toggle-active', [App\Http\Controllers\Admin\StockController::class, 'toggleStockStatus'])
     ->name('admin.stocks.toggle-active');
     
+// Redirect singular /chitfund URLs to standalone /chitfunds portal
+Route::get('/chitfund', fn () => redirect('/chitfunds'));
+Route::get('/chitfund/{any}', fn (string $any) => redirect('/chitfunds/' . $any))->where('any', '.*');
+
+// Standalone Chit Funds Admin Portal (/chitfunds)
+Route::prefix('chitfunds')->name('chitfunds.')->group(function () {
+    Route::get('/login', [App\Http\Controllers\Auth\AdminLoginController::class, 'showChitFundsLoginForm'])->name('login');
+    Route::post('/login', [App\Http\Controllers\Auth\AdminLoginController::class, 'chitFundsLogin']);
+    Route::post('/logout', [App\Http\Controllers\Auth\AdminLoginController::class, 'chitFundsLogout'])->name('logout');
+
+    Route::middleware('chitfunds.auth')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\ChitFundsController::class, 'index'])->name('index');
+        Route::get('/participant/{id}', [App\Http\Controllers\Admin\ChitFundsController::class, 'getParticipantDetails'])->name('participant.details');
+        Route::post('/participant/{id}/update', [App\Http\Controllers\Admin\ChitFundsController::class, 'updateParticipant'])->name('participant.update');
+        Route::match(['post', 'delete'], '/participant/{id}/delete', [App\Http\Controllers\Admin\ChitFundsController::class, 'deleteParticipant'])->name('participant.delete');
+        Route::post('/installment/toggle-status', [App\Http\Controllers\Admin\ChitFundsController::class, 'toggleInstallmentStatus'])->name('installment.toggle');
+        Route::post('/payment/{id}/verify', [App\Http\Controllers\Admin\ChitFundsController::class, 'verifyPayment'])->name('payment.verify');
+        Route::post('/payment/{id}/reject', [App\Http\Controllers\Admin\ChitFundsController::class, 'rejectPayment'])->name('payment.reject');
+        Route::post('/payment/manual', [App\Http\Controllers\Admin\ChitFundsController::class, 'recordManualPayment'])->name('payment.manual');
+        Route::post('/offers/{id}/toggle', [App\Http\Controllers\Admin\ChitFundsController::class, 'toggleOfferDelivery'])->name('offers.toggle');
+        Route::get('/export', [App\Http\Controllers\Admin\ChitFundsController::class, 'exportReport'])->name('export');
+    });
+});
+
 // Admin Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     // Admin index redirect
@@ -186,7 +219,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/gst-bills', [App\Http\Controllers\Admin\GstBillController::class, 'store'])->name('gst-bills.store');
         Route::get('/gst-bills/{id}/pdf', [App\Http\Controllers\Admin\GstBillController::class, 'showPdf'])->name('gst-bills.pdf');
         Route::delete('/gst-bills/{id}', [App\Http\Controllers\Admin\GstBillController::class, 'destroy'])->name('gst-bills.destroy');
-        
+
         // Stock Management
         Route::get('/stocks', [App\Http\Controllers\Admin\StockController::class, 'index'])->name('stocks');
         Route::get('/stocks/add', [App\Http\Controllers\Admin\StockController::class, 'addForm'])->name('stocks.add');

@@ -29,7 +29,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (str_contains(request()->header('host', ''), 'radhecrackers.com') || request()->secure() || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')) {
+        if (
+            getenv('VERCEL') ||
+            isset($_ENV['VERCEL']) ||
+            isset($_SERVER['VERCEL']) ||
+            str_contains(request()->header('host', ''), 'radhecrackers.com') ||
+            str_contains(request()->header('host', ''), 'vercel.app') ||
+            request()->secure() ||
+            (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')
+        ) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 

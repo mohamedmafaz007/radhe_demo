@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-LK611B7F72"></script>
     <script>
@@ -10,8 +12,6 @@
 
       gtag('config', 'G-LK611B7F72');
     </script>
-
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Radhe Crackers - Bringing Joy, Spark by Spark')</title>
@@ -269,6 +269,12 @@
                     </a>
                     <span class="text-white/20 select-none text-xs font-light" aria-hidden="true">|</span>
 
+                    <a href="{{ route('chit-funds.index') }}" class="inline-flex items-center gap-1.5 {{ request()->routeIs('chit-funds.*') ? 'text-amber-400 font-bold' : 'text-white/90 hover:text-amber-300' }} whitespace-nowrap transition-colors py-1">
+                        <span>🪙</span>
+                        <span>Chit Funds</span>
+                    </a>
+                    <span class="text-white/20 select-none text-xs font-light" aria-hidden="true">|</span>
+
                     <a href="{{ route('price-list') }}" class="{{ request()->routeIs('price-list') ? 'text-amber-400 font-bold' : 'text-white/90 hover:text-amber-300' }} whitespace-nowrap transition-colors py-1">Price List</a>
                     <span class="text-white/20 select-none text-xs font-light" aria-hidden="true">|</span>
 
@@ -363,6 +369,7 @@
                     <a href="{{ route('shop') }}" class="block px-3 py-2 text-gray-700 hover:bg-gray-50 hover:text-amber-600 rounded-lg transition-colors text-sm font-medium">Estimate</a>
                     <a href="{{ route('express-shop') }}" class="block px-3 py-2 text-gray-700 hover:bg-gray-50 hover:text-amber-600 rounded-lg transition-colors text-sm font-medium">Quotation</a>
                     <a href="{{ route('combos') }}" class="block px-3 py-2 text-amber-600 font-bold hover:bg-amber-50 rounded-lg transition-colors text-sm flex items-center gap-1.5"><span>🔥 Diwali Combos</span></a>
+                    <a href="{{ route('chit-funds.index') }}" class="block px-3 py-2 text-amber-600 font-bold hover:bg-amber-50 rounded-lg transition-colors text-sm flex items-center gap-1.5"><span>🪙 Chit Funds (Savings Scheme)</span></a>
                     <a href="{{ route('price-list') }}" class="block px-3 py-2 text-gray-700 hover:bg-gray-50 hover:text-amber-600 rounded-lg transition-colors text-sm font-medium">Price List</a>
                     <a href="{{ url('/user/orders') }}" class="block px-3 py-2 text-gray-700 hover:bg-gray-50 hover:text-amber-600 rounded-lg transition-colors text-sm font-medium">Order Tracking</a>
                     <a href="{{ route('contact') }}" class="block px-3 py-2 text-gray-700 hover:bg-gray-50 hover:text-amber-600 rounded-lg transition-colors text-sm font-medium">Contact Us</a>
@@ -427,6 +434,7 @@
                             <li><a href="{{ route('shop') }}" class="a text-black-300 hover:text-orange-400 transition-colors">Crackers</a></li>
                             <li><a href="{{ route('express-shop') }}" class="a text-black-300 hover:text-orange-400 transition-colors">Express Shop</a></li>
                             <li><a href="{{ route('combos') }}" class="a text-black-300 hover:text-orange-400 transition-colors font-semibold">🔥 Combo Offers</a></li>
+                            <li><a href="{{ route('chit-funds.index') }}" class="a text-black-300 hover:text-orange-400 transition-colors font-semibold">🪙 Chit Funds Savings</a></li>
                             <li><a href="{{ url('/user/orders') }}" class="a text-black-300 hover:text-orange-400 transition-colors">Order Tracking</a></li>
                             <li><a href="{{ route('contact') }}" class="a text-black-300 hover:text-orange-400 transition-colors">Contact Us</a></li>
                         </ul>

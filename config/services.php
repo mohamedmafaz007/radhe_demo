@@ -43,4 +43,17 @@ return [
         'otp_template_id' => env('LIONSMS_OTP_TEMPLATE_ID', '1107172187374253331'),
     ],
 
+    'waapi' => [
+        'endpoint' => env('WAAPI_ENDPOINT', 'https://waapi.automationclub.in/api/integration/whatsapp-message/747598631767762/messages'),
+        'token' => env('WAAPI_TOKEN', 'dJEFvrN8T-RhN7XprIFXUcgBNOCfG-ru9rDjhVLAT0P3jO_b2YGd9SEz23thnAok'),
+        'chit_reminder_template' => env('WAAPI_CHIT_REMINDER_TEMPLATE', 'chit_monthly_reminder'),
+        'chit_reminder_lang' => env('WAAPI_CHIT_REMINDER_LANG', 'en'),
+        'chit_dashboard_base_url' => env('CHIT_DASHBOARD_BASE_URL', 'https://radhecrackers.com'),
+    ],
+
+    'chitfunds' => [
+        'email' => env('CHITFUNDS_ADMIN_EMAIL', 'admin@radhecrackers.com'),
+        'password_hash' => env('CHITFUNDS_ADMIN_PASSWORD_HASH', '$2y$12$BLsymBXoWurT5g9mo2/qfu03vZt0u7g0ffHrW/IVSKT3EgYImKd3a'),
+    ],
+
 ];

@@ -3,6 +3,15 @@
 @section('content')
 <div class="max-w-md mx-auto mt-10 bg-white p-6 rounded shadow">
     <h2 class="text-xl font-bold mb-4">Login with OTP</h2>
+    @if(session('info'))
+        <div class="bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded-lg mb-3 text-xs sm:text-sm font-semibold flex items-center gap-2">
+            <span class="text-base">🔒</span>
+            <span>{{ session('info') }}</span>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="bg-red-100 text-red-700 p-2.5 rounded mb-3 text-xs sm:text-sm">{{ session('error') }}</div>
+    @endif
     @if(session('success'))
         <div class="bg-green-100 text-green-700 p-2 rounded mb-2">{{ session('success') }}</div>
     @endif

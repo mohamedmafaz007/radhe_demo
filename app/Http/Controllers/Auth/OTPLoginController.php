@@ -98,7 +98,7 @@ class OTPLoginController extends Controller
             session()->forget('register_name_' . $request->phone);
 
             Auth::login($user);
-            return redirect('/');
+            return redirect()->intended('/');
         } else {
             return back()->withErrors(['otp' => 'Invalid or expired OTP.']);
         }
