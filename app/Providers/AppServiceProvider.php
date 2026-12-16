@@ -41,97 +41,103 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 
-        // Auto-run schema migration logic for GST and Transport fields
-        try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('orders')) {
-                \Illuminate\Support\Facades\Schema::table('orders', function ($table) {
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'has_gst')) {
-                        $table->boolean('has_gst')->default(false);
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'gst_amount')) {
-                        $table->decimal('gst_amount', 10, 2)->default(0.00);
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'transport_provider')) {
-                        $table->string('transport_provider')->nullable();
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'transport_details')) {
-                        $table->string('transport_details')->nullable();
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'delivery_type')) {
-                        $table->string('delivery_type')->nullable();
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'paid_at')) {
-                        $table->timestamp('paid_at')->nullable();
-                    }
-                });
-            }
-
-            if (\Illuminate\Support\Facades\Schema::hasTable('stocks')) {
-                \Illuminate\Support\Facades\Schema::table('stocks', function ($table) {
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('stocks', 'meta_title')) {
-                        $table->string('meta_title', 255)->nullable()->after('description');
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('stocks', 'meta_description')) {
-                        $table->text('meta_description')->nullable()->after('meta_title');
-                    }
-                    if (!\Illuminate\Support\Facades\Schema::hasColumn('stocks', 'meta_keywords')) {
-                        $table->text('meta_keywords')->nullable()->after('meta_description');
-                    }
-                });
-            }
-
-            if (!\Illuminate\Support\Facades\Schema::hasTable('gst_bills')) {
-                \Illuminate\Support\Facades\Schema::create('gst_bills', function ($table) {
-                    $table->id();
-                    $table->string('bill_number')->unique();
-                    $table->unsignedBigInteger('order_id')->nullable();
-                    $table->string('customer_name');
-                    $table->text('customer_address')->nullable();
-                    $table->string('customer_gstin')->nullable();
-                    $table->date('bill_date');
-                    $table->string('hsn_code')->default('3604');
-                    $table->string('transport')->nullable();
-                    $table->string('no_of_cases')->nullable();
-                    $table->string('place_of_supply')->nullable();
-                    $table->decimal('subtotal', 12, 2)->default(0.00);
-                    $table->decimal('cgst_rate', 5, 2)->default(9.00);
-                    $table->decimal('cgst_amount', 12, 2)->default(0.00);
-                    $table->decimal('sgst_rate', 5, 2)->default(9.00);
-                    $table->decimal('sgst_amount', 12, 2)->default(0.00);
-                    $table->decimal('igst_rate', 5, 2)->default(0.00);
-                    $table->decimal('igst_amount', 12, 2)->default(0.00);
-                    $table->decimal('round_off', 8, 2)->default(0.00);
-                    $table->decimal('grand_total', 12, 2)->default(0.00);
-                    $table->string('amount_in_words')->nullable();
-                    $table->timestamps();
-                });
-            }
-
-            if (!\Illuminate\Support\Facades\Schema::hasTable('gst_bill_items')) {
-                \Illuminate\Support\Facades\Schema::create('gst_bill_items', function ($table) {
-                    $table->id();
-                    $table->unsignedBigInteger('gst_bill_id');
-                    $table->unsignedBigInteger('stock_id')->nullable();
-                    $table->string('particulars');
-                    $table->integer('qty')->default(1);
-                    $table->decimal('rate', 10, 2)->default(0.00);
-                    $table->string('per')->default('1 Nos');
-                    $table->decimal('amount', 12, 2)->default(0.00);
-                    $table->timestamps();
-
-                    $table->foreign('gst_bill_id')->references('id')->on('gst_bills')->onDelete('cascade');
-                });
-            }
-
-            if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
-                try {
-                    \Illuminate\Support\Facades\DB::statement("ALTER TABLE `settings` MODIFY `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT");
-                } catch (\Exception $e) {
-                    // ignore if already auto-increment
+        // Auto-run schema migration logic once locally (never on every serverless request)
+        $schemaMarker = storage_path('framework/.schema_checked');
+        $isVercel = (bool) (getenv('VERCEL') || isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']));
+        if (!$isVercel && !file_exists($schemaMarker)) {
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('orders')) {
+                    \Illuminate\Support\Facades\Schema::table('orders', function ($table) {
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'has_gst')) {
+                            $table->boolean('has_gst')->default(false);
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'gst_amount')) {
+                            $table->decimal('gst_amount', 10, 2)->default(0.00);
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'transport_provider')) {
+                            $table->string('transport_provider')->nullable();
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'transport_details')) {
+                            $table->string('transport_details')->nullable();
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'delivery_type')) {
+                            $table->string('delivery_type')->nullable();
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('orders', 'paid_at')) {
+                            $table->timestamp('paid_at')->nullable();
+                        }
+                    });
                 }
+
+                if (\Illuminate\Support\Facades\Schema::hasTable('stocks')) {
+                    \Illuminate\Support\Facades\Schema::table('stocks', function ($table) {
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('stocks', 'meta_title')) {
+                            $table->string('meta_title', 255)->nullable()->after('description');
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('stocks', 'meta_description')) {
+                            $table->text('meta_description')->nullable()->after('meta_title');
+                        }
+                        if (!\Illuminate\Support\Facades\Schema::hasColumn('stocks', 'meta_keywords')) {
+                            $table->text('meta_keywords')->nullable()->after('meta_description');
+                        }
+                    });
+                }
+
+                if (!\Illuminate\Support\Facades\Schema::hasTable('gst_bills')) {
+                    \Illuminate\Support\Facades\Schema::create('gst_bills', function ($table) {
+                        $table->id();
+                        $table->string('bill_number')->unique();
+                        $table->unsignedBigInteger('order_id')->nullable();
+                        $table->string('customer_name');
+                        $table->text('customer_address')->nullable();
+                        $table->string('customer_gstin')->nullable();
+                        $table->date('bill_date');
+                        $table->string('hsn_code')->default('3604');
+                        $table->string('transport')->nullable();
+                        $table->string('no_of_cases')->nullable();
+                        $table->string('place_of_supply')->nullable();
+                        $table->decimal('subtotal', 12, 2)->default(0.00);
+                        $table->decimal('cgst_rate', 5, 2)->default(9.00);
+                        $table->decimal('cgst_amount', 12, 2)->default(0.00);
+                        $table->decimal('sgst_rate', 5, 2)->default(9.00);
+                        $table->decimal('sgst_amount', 12, 2)->default(0.00);
+                        $table->decimal('igst_rate', 5, 2)->default(0.00);
+                        $table->decimal('igst_amount', 12, 2)->default(0.00);
+                        $table->decimal('round_off', 8, 2)->default(0.00);
+                        $table->decimal('grand_total', 12, 2)->default(0.00);
+                        $table->string('amount_in_words')->nullable();
+                        $table->timestamps();
+                    });
+                }
+
+                if (!\Illuminate\Support\Facades\Schema::hasTable('gst_bill_items')) {
+                    \Illuminate\Support\Facades\Schema::create('gst_bill_items', function ($table) {
+                        $table->id();
+                        $table->unsignedBigInteger('gst_bill_id');
+                        $table->unsignedBigInteger('stock_id')->nullable();
+                        $table->string('particulars');
+                        $table->integer('qty')->default(1);
+                        $table->decimal('rate', 10, 2)->default(0.00);
+                        $table->string('per')->default('1 Nos');
+                        $table->decimal('amount', 12, 2)->default(0.00);
+                        $table->timestamps();
+
+                        $table->foreign('gst_bill_id')->references('id')->on('gst_bills')->onDelete('cascade');
+                    });
+                }
+
+                if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+                    try {
+                        \Illuminate\Support\Facades\DB::statement("ALTER TABLE `settings` MODIFY `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT");
+                    } catch (\Exception $e) {
+                        // ignore if already auto-increment
+                    }
+                }
+
+                @file_put_contents($schemaMarker, date('c'));
+            } catch (\Exception $e) {
+                \Log::error('Schema migration failed for GST/settings fields/tables: ' . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            \Log::error('Schema migration failed for GST/settings fields/tables: ' . $e->getMessage());
         }
         
         Livewire::component('stock-image-upload', \App\Http\Livewire\StockImageUpload::class);
