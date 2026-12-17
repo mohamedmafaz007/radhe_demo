@@ -173,6 +173,7 @@ Route::prefix('chitfunds')->name('chitfunds.')->group(function () {
         Route::post('/payment/{id}/verify', [App\Http\Controllers\Admin\ChitFundsController::class, 'verifyPayment'])->name('payment.verify');
         Route::post('/payment/{id}/reject', [App\Http\Controllers\Admin\ChitFundsController::class, 'rejectPayment'])->name('payment.reject');
         Route::post('/payment/manual', [App\Http\Controllers\Admin\ChitFundsController::class, 'recordManualPayment'])->name('payment.manual');
+        Route::post('/payments/clear-all', [App\Http\Controllers\Admin\ChitFundsController::class, 'clearAllPayments'])->name('payments.clear-all');
         Route::post('/offers/{id}/toggle', [App\Http\Controllers\Admin\ChitFundsController::class, 'toggleOfferDelivery'])->name('offers.toggle');
         Route::get('/export', [App\Http\Controllers\Admin\ChitFundsController::class, 'exportReport'])->name('export');
     });

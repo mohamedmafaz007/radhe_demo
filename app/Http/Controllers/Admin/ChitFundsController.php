@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -327,6 +328,62 @@ class ChitFundsController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to delete customer: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Clear All Installment Transactions & Reset Installment Payment Progress
+     */
+    public function clearAllPayments(Request $request)
+    {
+        try {
+            $count = ChitPayment::count();
+            if ($count === 0) {
+                return response()->json([
+                    'success' => true,
+                    'cleared_count' => 0,
+                    'message' => 'No installment transactions to clear.',
+                ]);
+            }
+
+            $screenshotPaths = ChitPayment::whereNotNull('screenshot_path')
+                ->pluck('screenshot_path')
+                ->filter()
+                ->all();
+
+            DB::transaction(function () {
+                ChitInstallment::query()->update([
+                    'status' => 'pending',
+                    'amount_paid' => 0,
+                    'paid_at' => null,
+                ]);
+
+                ChitPayment::query()->delete();
+
+                foreach (ChitParticipant::all() as $participant) {
+                    $participant->recalculateProgress();
+                }
+            });
+
+            foreach ($screenshotPaths as $path) {
+                try {
+                    Storage::disk('public')->delete($path);
+                } catch (\Throwable $ignored) {
+                    // Ignore missing/ephemeral files on serverless storage
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'cleared_count' => $count,
+                'message' => "Cleared {$count} installment transaction(s) successfully.",
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Error clearing all Chit payments: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to clear installment transactions: ' . $e->getMessage(),
             ], 500);
         }
     }

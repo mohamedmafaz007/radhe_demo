@@ -176,37 +176,48 @@
 
         <!-- Recent Payments Activity Timeline -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-            <h3 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <i class="fas fa-bolt text-amber-500"></i>
-                <span>Recent Installment Transactions</span>
-            </h3>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                    <i class="fas fa-bolt text-amber-500"></i>
+                    <span>Recent Installment Transactions</span>
+                </h3>
+                @if($recentPayments->isNotEmpty())
+                    <button type="button" id="clearAllRecentBtn" onclick="askClearAllPayments()"
+                        class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 shadow-sm">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Clear All</span>
+                    </button>
+                @endif
+            </div>
 
-            @if($recentPayments->isEmpty())
-                <p class="text-xs text-gray-500 text-center py-6">No recent transactions recorded.</p>
-            @else
-                <div class="divide-y divide-gray-100 text-xs">
-                    @foreach($recentPayments as $rp)
-                    <div class="py-3 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">₹</div>
-                            <div>
-                                <span class="font-bold text-gray-900">{{ $rp->participant->customer_name ?? 'N/A' }}</span>
-                                <span class="text-gray-500">({{ $rp->participant->customer_phone ?? 'N/A' }})</span>
-                                <div class="text-[11px] text-gray-500">Month {{ $rp->installment_number }} • UTR: {{ $rp->transaction_id }}</div>
+            <div id="recentTransactionsBody">
+                @if($recentPayments->isEmpty())
+                    <p class="text-xs text-gray-500 text-center py-6">No recent transactions recorded.</p>
+                @else
+                    <div class="divide-y divide-gray-100 text-xs">
+                        @foreach($recentPayments as $rp)
+                        <div class="py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">₹</div>
+                                <div>
+                                    <span class="font-bold text-gray-900">{{ $rp->participant->customer_name ?? 'N/A' }}</span>
+                                    <span class="text-gray-500">({{ $rp->participant->customer_phone ?? 'N/A' }})</span>
+                                    <div class="text-[11px] text-gray-500">Month {{ $rp->installment_number }} • UTR: {{ $rp->transaction_id }}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-black text-gray-900 text-sm">₹{{ number_format($rp->amount, 2) }}</span>
+                                <div>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $rp->status === 'verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-yellow-100 text-yellow-800' }}">
+                                        {{ $rp->status }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <span class="font-black text-gray-900 text-sm">₹{{ number_format($rp->amount, 2) }}</span>
-                            <div>
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $rp->status === 'verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-yellow-100 text-yellow-800' }}">
-                                    {{ $rp->status }}
-                                </span>
-                            </div>
-                        </div>
+                        @endforeach
                     </div>
-                    @endforeach
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
     </div>
 
@@ -678,6 +689,13 @@
                     </h3>
                     <p class="text-xs text-gray-500 mt-0.5">Inspect submitted UPI IDs, UTR numbers, and receipt screenshots. Clicking Verify &amp; Mark Paid updates the customer dashboard and sends their WhatsApp receipt.</p>
                 </div>
+                @if($payments->total() > 0)
+                    <button type="button" id="clearAllPaymentsBtn" onclick="askClearAllPayments()"
+                        class="px-3.5 py-2 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 shadow-sm shrink-0">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Clear All</span>
+                    </button>
+                @endif
             </div>
 
             <form method="GET" action="{{ route($baseRoute ?? 'chitfunds.index') }}" class="flex flex-wrap items-center gap-3">
@@ -1387,6 +1405,30 @@
             <button type="button" id="confirmDeleteModalBtn" onclick="executeDeleteParticipant()" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-1.5">
                 <i class="fas fa-trash-alt"></i>
                 <span>Confirm & Delete</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================== -->
+<!-- MODAL: CONFIRM CLEAR ALL INSTALLMENT TRANSACTIONS        -->
+<!-- ======================================================== -->
+<div id="confirmClearAllModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 transform transition-all text-center">
+        <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-2xl mb-4 shadow-sm">
+            <i class="fas fa-broom"></i>
+        </div>
+
+        <h3 class="text-lg font-black text-gray-900 mb-1">Clear All Installment Transactions?</h3>
+        <p class="text-xs text-gray-500 mb-4">This will clear all records from Recent Installment Transactions and Payment Details, and reset installment payment counts accordingly. Customer enrollments remain intact.</p>
+
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="closeConfirmClearAllModal()" class="w-1/2 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
+                Cancel
+            </button>
+            <button type="button" id="confirmClearAllBtn" onclick="executeClearAllPayments()" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-1.5">
+                <i class="fas fa-trash-alt"></i>
+                <span>Confirm & Clear All</span>
             </button>
         </div>
     </div>
@@ -2445,6 +2487,77 @@ function showToast(msg) {
     setTimeout(() => {
         toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
     }, 4500);
+}
+
+// ========================================================
+// CLEAR ALL INSTALLMENT TRANSACTIONS
+// ========================================================
+function askClearAllPayments() {
+    const btn = document.getElementById('confirmClearAllBtn');
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-trash-alt"></i> <span>Confirm & Clear All</span>';
+    }
+    const modal = document.getElementById('confirmClearAllModal');
+    if (modal) modal.classList.remove('hidden');
+}
+
+function closeConfirmClearAllModal() {
+    const modal = document.getElementById('confirmClearAllModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+async function executeClearAllPayments() {
+    const btn = document.getElementById('confirmClearAllBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Clearing...</span>';
+    }
+
+    try {
+        const res = await fetch("{{ route('chitfunds.payments.clear-all') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            const recentBody = document.getElementById('recentTransactionsBody');
+            if (recentBody) {
+                recentBody.innerHTML = '<p class="text-xs text-gray-500 text-center py-6">No recent transactions recorded.</p>';
+            }
+            const clearRecentBtn = document.getElementById('clearAllRecentBtn');
+            if (clearRecentBtn) clearRecentBtn.remove();
+            const clearPaymentsBtn = document.getElementById('clearAllPaymentsBtn');
+            if (clearPaymentsBtn) clearPaymentsBtn.remove();
+
+            closeConfirmClearAllModal();
+            showToast(data.message || 'All installment transactions cleared.');
+
+            setTimeout(() => {
+                const activeTab = localStorage.getItem('admin_chit_active_tab') || 'overview';
+                window.location.href = "{{ route($baseRoute ?? 'chitfunds.index') }}?tab=" + encodeURIComponent(activeTab);
+            }, 600);
+        } else {
+            alert(data.message || 'Failed to clear installment transactions.');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-trash-alt"></i> <span>Confirm & Clear All</span>';
+            }
+        }
+    } catch (err) {
+        console.error('Clear all error:', err);
+        alert('Server error while clearing installment transactions.');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-trash-alt"></i> <span>Confirm & Clear All</span>';
+        }
+    }
 }
 </script>
 @endsection
